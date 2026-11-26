@@ -849,7 +849,7 @@
       <div style="border-top: 1.5px solid rgba(36,92,122,0.15); padding-top: 28px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px;">
         <p style="margin: 0; font-size: 15px; color: #5C4436;">רכשת כבר? הזן את קוד הגישה שלך:</p>
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-          <input id="access-code-input" type="text" placeholder="קוד גישה"
+          <input id="access-code-input" type="text" placeholder="קוד גישה" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text"
             style="padding: 14px 20px; border: 1.5px solid #B3D0E4; border-radius: 12px; font-size: 16px; font-family: inherit; direction: ltr; text-align: center; width: 180px; background: #FFFAF0; outline: none;">
           <button onclick="validateAccessCode()" style="padding: 14px 28px; border-radius: 12px; background: #245C7A; color: #FFFAF0; font-size: 15px; font-weight: 700; border: none; cursor: pointer; font-family: inherit;">
             כניסה
@@ -1119,8 +1119,16 @@
     err.style.display = 'none';
     window.open(MORNING_PAYMENT_URL, '_blank');
   }
+  function normalizeAccessCode(raw) {
+    // מנקה טעויות נפוצות: רווחים, מקפים מסוגים שונים, תווים בלתי נראים, ומקלדת בעברית
+    var heb = {'ש':'A','נ':'B','ב':'C','ג':'D','ק':'E','כ':'F','ע':'G','י':'H','ן':'I','ח':'J','ל':'K','ך':'L','צ':'M','מ':'N','ם':'O','פ':'P','/':'Q','ר':'R','ד':'S','א':'T','ו':'U','ה':'V',"'":'W','ס':'X','ט':'Y','ז':'Z'};
+    var s = String(raw || '').split('').map(function(c){ return heb[c] || c; }).join('');
+    s = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (s.length === 10) s = s.slice(0, 5) + '-' + s.slice(5);
+    return s;
+  }
   function validateAccessCode() {
-    var input = document.getElementById('access-code-input').value.trim().toUpperCase();
+    var input = normalizeAccessCode(document.getElementById('access-code-input').value);
     if (!input) { document.getElementById('code-error').style.display = 'block'; return; }
 
     var btn = document.querySelector('#lock-screen button[onclick="validateAccessCode()"]');
